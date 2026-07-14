@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EVOLVE PT">
+<meta name="theme-color" content="#0a0a0a">
+<title>EVOLVE — Tiago Lourenço</title>
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --panel:#131313;
+    --line:#262626;
+    --accent:#E8492A;
+    --ok:#3fae6a;
+    --warn:#e8b23a;
+    --text:#f2f0ec;
+    --text-dim:#8a8a86;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh;
+    padding:calc(env(safe-area-inset-top) + 22px) 0 calc(env(safe-area-inset-bottom) + 40px);
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px;}
+
+  header{text-align:center;margin-bottom:14px;}
+  .logo{
+    font-size:14px;letter-spacing:0.5em;font-weight:700;
+    display:inline-flex;align-items:center;gap:9px;
+  }
+  .logo .ring{
+    width:14px;height:14px;border:2px solid var(--text);border-radius:50%;position:relative;
+  }
+  .logo .ring::after{
+    content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;
+    background:var(--text);transform:translateX(-50%);
+  }
+  .who{text-align:center;margin-top:8px;font-size:20px;font-weight:700;}
+  .top-actions{
+    display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px;
+  }
+  .icon-btn{
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--line);
+    background:var(--panel);color:var(--text-dim);display:flex;align-items:center;
+    justify-content:center;font-size:14px;cursor:pointer;flex:0 0 auto;
+  }
+  .icon-btn:active{border-color:var(--accent);color:var(--accent);}
+  .year-label{
+    font-size:11px;letter-spacing:0.14em;color:var(--text-dim);text-transform:uppercase;font-weight:700;
+  }
+
+  /* Month tabs */
+  .month-tabs{
+    display:flex;gap:6px;overflow-x:auto;padding:0 16px 14px;margin-bottom:6px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .month-tabs::-webkit-scrollbar{display:none;}
+  .month-tab{
+    flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    padding:9px 14px;border-radius:20px;font-size:12px;letter-spacing:0.04em;
+    font-weight:600;cursor:pointer;white-space:nowrap;position:relative;
+  }
+  .month-tab.active{border-color:var(--accent);color:var(--text);background:rgba(232,73,42,0.12);}
+  .month-tab.empty{opacity:0.35;}
+  .month-tab .dot{
+    display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--accent);
+    margin-left:5px;vertical-align:middle;
+  }
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:20px;margin-bottom:16px;
+  }
+  .card-label{
+    font-size:11px;letter-spacing:0.14em;color:var(--text-dim);text-transform:uppercase;
+    font-weight:700;margin-bottom:10px;
+  }
+
+  .hours-row{display:flex;align-items:baseline;gap:8px;}
+  .hours-num{font-size:42px;font-weight:800;letter-spacing:-0.02em;}
+  .hours-unit{font-size:16px;color:var(--text-dim);font-weight:600;}
+  .hours-sub{font-size:12.5px;color:var(--text-dim);margin-top:6px;}
+
+  .money-total{font-size:34px;font-weight:800;letter-spacing:-0.02em;margin-bottom:2px;}
+  .money-sub{font-size:12px;color:var(--text-dim);margin-bottom:14px;}
+  .bar-track{height:9px;border-radius:5px;background:#242424;overflow:hidden;display:flex;}
+  .bar-paid{height:100%;background:var(--ok);}
+  .bar-pending{height:100%;background:var(--warn);}
+  .split{display:flex;justify-content:space-between;margin-top:12px;gap:12px;}
+  .split-item{flex:1;}
+  .split-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+  .split-label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;}
+  .split-value{font-size:18px;font-weight:700;margin-top:3px;}
+
+  .section-title{
+    font-size:11px;letter-spacing:0.14em;color:var(--warn);text-transform:uppercase;
+    font-weight:700;margin:26px 0 10px 4px;display:flex;align-items:center;gap:8px;
+  }
+  .section-title::after{content:"";flex:1;height:1px;background:var(--line);}
+  .section-title.paid{color:var(--ok);}
+
+  ul.clients{list-style:none;margin:0;padding:0;}
+  li.client{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .client-name{font-size:13.5px;font-weight:600;line-height:1.3;}
+  .client-sol{font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .client-val{font-size:15px;font-weight:700;white-space:nowrap;}
+  .client-val.pending{color:var(--warn);}
+  .client-val.paid{color:var(--ok);}
+  .client-date{font-size:10.5px;color:var(--text-dim);margin-top:2px;text-align:right;}
+
+  .empty-note{
+    font-size:12.5px;color:var(--text-dim);padding:14px;text-align:center;
+    border:1px dashed var(--line);border-radius:10px;
+  }
+  .empty-month{
+    font-size:13px;color:var(--text-dim);padding:40px 20px;text-align:center;
+    border:1px dashed var(--line);border-radius:14px;line-height:1.6;
+  }
+
+  footer{text-align:center;margin-top:30px;}
+  .updated{font-size:10.5px;color:#5a5a56;}
+
+  .setup{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:22px;margin-top:10px;
+  }
+  .setup p{font-size:13px;color:var(--text-dim);line-height:1.6;margin:0 0 14px;}
+  .setup input{
+    width:100%;background:#0e0e0e;border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;color:var(--text);font-size:13px;margin-bottom:10px;
+  }
+  .setup button{
+    width:100%;background:var(--accent);border:none;border-radius:10px;
+    padding:13px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .setup button:active{opacity:0.85;}
+  .status-msg{font-size:12px;color:var(--warn);margin-top:10px;text-align:center;}
+
+  .loading{text-align:center;padding:60px 0;color:var(--text-dim);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span>EVOLVE</span><span class="ring"></span></div>
+    <div class="who">Tiago Lourenço</div>
+    <div class="top-actions">
+      <span class="year-label" id="yearLabel">—</span>
+      <button class="icon-btn" id="refreshBtn" title="Atualizar">&#8635;</button>
+      <button class="icon-btn" id="settingsBtn" title="Definições">&#9881;</button>
+    </div>
+  </header>
+</div>
+
+<div class="month-tabs" id="monthTabs"></div>
+
+<div class="wrap">
+  <div id="content">
+    <div class="loading">A carregar dados…</div>
+  </div>
+</div>
+
+<script>
+const STORAGE_URL_KEY = "evolve_tiago_endpoint";
+const STORAGE_CACHE_KEY = "evolve_tiago_cache_v2";
+
+const MONTH_LABELS = {
+  JANEIRO:"Jan", FEVEREIRO:"Fev", "MARÇO":"Mar", ABRIL:"Abr", MAIO:"Mai", JUNHO:"Jun",
+  JULHO:"Jul", AGOSTO:"Ago", SETEMBRO:"Set", OUTUBRO:"Out", NOVEMBRO:"Nov", DEZEMBRO:"Dez"
+};
+const MONTH_FULL = {
+  JANEIRO:"Janeiro", FEVEREIRO:"Fevereiro", "MARÇO":"Março", ABRIL:"Abril", MAIO:"Maio", JUNHO:"Junho",
+  JULHO:"Julho", AGOSTO:"Agosto", SETEMBRO:"Setembro", OUTUBRO:"Outubro", NOVEMBRO:"Novembro", DEZEMBRO:"Dezembro"
+};
+
+let payload = null;
+let activeMonth = null;
+
+function fmtEUR(v){
+  return Number(v).toLocaleString("pt-PT", {minimumFractionDigits:2, maximumFractionDigits:2}) + " €";
+}
+function fmtHoras(v){
+  return Number(v).toLocaleString("pt-PT", {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function getEndpoint(){ try{ return localStorage.getItem(STORAGE_URL_KEY); }catch(e){ return null; } }
+function setEndpoint(url){ try{ localStorage.setItem(STORAGE_URL_KEY, url); }catch(e){} }
+function getCache(){ try{ const raw = localStorage.getItem(STORAGE_CACHE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } }
+function setCache(data){ try{ localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(data)); }catch(e){} }
+
+function renderSetup(prefill, errorMsg){
+  document.getElementById("monthTabs").innerHTML = "";
+  document.getElementById("content").innerHTML = `
+    <div class="setup">
+      <p>Cola aqui o URL da tua Aplicação Web do Apps Script (termina em <b>/exec</b>), incluindo <b>?token=...</b> no fim.</p>
+      <input type="text" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec?token=..." value="${prefill || ''}">
+      <button id="saveBtn">Guardar e atualizar</button>
+      ${errorMsg ? `<div class="status-msg">${errorMsg}</div>` : ''}
+    </div>`;
+  document.getElementById("saveBtn").onclick = ()=>{
+    const url = document.getElementById("urlInput").value.trim();
+    if(!url) return;
+    setEndpoint(url);
+    loadData();
+  };
+}
+
+function buildTabs(){
+  const wrap = document.getElementById("monthTabs");
+  wrap.innerHTML = "";
+  payload.ordem.forEach(key=>{
+    const has = !!payload.meses[key];
+    const btn = document.createElement("button");
+    btn.className = "month-tab" + (key===activeMonth ? " active" : "") + (!has ? " empty" : "");
+    btn.innerHTML = MONTH_LABELS[key] + (key===payload.mesAtual ? '<span class="dot"></span>' : "");
+    btn.onclick = ()=>{ activeMonth = key; buildTabs(); renderMonth(); };
+    wrap.appendChild(btn);
+  });
+  wrap.querySelector(".month-tab.active")?.scrollIntoView({inline:"center", block:"nearest"});
+}
+
+function renderMonth(){
+  document.getElementById("yearLabel").textContent = payload.ano;
+  const d = payload.meses[activeMonth];
+
+  if(!d){
+    document.getElementById("content").innerHTML = `
+      <div class="empty-month">Ainda não há folha de "${MONTH_FULL[activeMonth]}" na FATURAÇÃO ${payload.ano} EVOLVE.</div>`;
+    return;
+  }
+
+  const pendentes = d.pendentes || [];
+  const pagos = d.pagos || [];
+  const totalMes = d.totalPago + d.totalPendente;
+  const pctPago = totalMes > 0 ? Math.round((d.totalPago / totalMes) * 100) : 0;
+
+  const pendListHtml = pendentes.length
+    ? pendentes.map(c => `
+      <li class="client">
+        <div>
+          <div class="client-name">${c.nome}</div>
+          <div class="client-sol">${c.solucao || ''}</div>
+        </div>
+        <div class="client-val pending">${fmtEUR(c.valor)}</div>
+      </li>`).join("")
+    : `<div class="empty-note">Nada por receber este mês.</div>`;
+
+  const paidListHtml = pagos.length
+    ? pagos.map(c => `
+      <li class="client">
+        <div>
+          <div class="client-name">${c.nome}</div>
+          <div class="client-sol">${c.solucao || ''}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="client-val paid">${fmtEUR(c.valor)}</div>
+          ${c.data ? `<div class="client-date">${c.data}</div>` : ''}
+        </div>
+      </li>`).join("")
+    : `<div class="empty-note">Ainda ninguém pago este mês.</div>`;
+
+  document.getElementById("content").innerHTML = `
+    <div class="card">
+      <div class="card-label">Horas ativas</div>
+      <div class="hours-row">
+        <span class="hours-num">${fmtHoras(d.horasAtivas)}</span>
+        <span class="hours-unit">horas</span>
+      </div>
+      <div class="hours-sub">${d.numAtivos} clientes ativos · exclui suspensos e cancelados</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">A receber em ${MONTH_FULL[activeMonth]}</div>
+      <div class="money-total">${fmtEUR(totalMes)}</div>
+      <div class="money-sub">Renovações + Novos · pago ou por pagar</div>
+      <div class="bar-track">
+        <div class="bar-paid" style="width:${pctPago}%"></div>
+        <div class="bar-pending" style="width:${100-pctPago}%"></div>
+      </div>
+      <div class="split">
+        <div class="split-item">
+          <div class="split-label"><span class="split-dot" style="background:var(--ok)"></span>Já recebido</div>
+          <div class="split-value" style="color:var(--ok)">${fmtEUR(d.totalPago)}</div>
+        </div>
+        <div class="split-item" style="text-align:right;">
+          <div class="split-label">Ainda falta<span class="split-dot" style="background:var(--warn);margin-left:6px;margin-right:0;"></span></div>
+          <div class="split-value" style="color:var(--warn)">${fmtEUR(d.totalPendente)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Por receber (${pendentes.length})</div>
+    <ul class="clients">${pendListHtml}</ul>
+
+    <div class="section-title paid">Já pago (${pagos.length})</div>
+    <ul class="clients">${paidListHtml}</ul>
+
+    <footer>
+      <div class="updated">
+        ${payload._fromCache ? "Sem ligação — a mostrar os últimos dados guardados" : "Atualizado agora"}
+        ${payload.atualizadoEm ? " · " + new Date(payload.atualizadoEm).toLocaleString("pt-PT") : ""}
+      </div>
+    </footer>
+  `;
+}
+
+function jsonpRequest(url, timeoutMs){
+  return new Promise((resolve, reject)=>{
+    const cbName = "evolveCb_" + Math.random().toString(36).slice(2);
+    const script = document.createElement("script");
+    let settled = false;
+
+    const cleanup = ()=>{
+      delete window[cbName];
+      if(script.parentNode) script.parentNode.removeChild(script);
+      clearTimeout(timer);
+    };
+
+    window[cbName] = (data)=>{
+      if(settled) return;
+      settled = true;
+      cleanup();
+      resolve(data);
+    };
+
+    const timer = setTimeout(()=>{
+      if(settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error("timeout"));
+    }, timeoutMs || 12000);
+
+    script.onerror = ()=>{
+      if(settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error("script load error"));
+    };
+
+    const sep = url.includes("?") ? "&" : "?";
+    script.src = url + sep + "callback=" + cbName + "&_=" + Date.now();
+    document.body.appendChild(script);
+  });
+}
+
+async function loadData(){
+  const endpoint = getEndpoint();
+  if(!endpoint){ renderSetup(""); return; }
+  document.getElementById("monthTabs").innerHTML = "";
+  document.getElementById("content").innerHTML = `<div class="loading">A carregar dados…</div>`;
+  try{
+    const data = await jsonpRequest(endpoint);
+    if(data.error){
+      const cached = getCache();
+      if(cached){ payload = cached; payload._fromCache = true; activeMonth = payload.mesAtual; buildTabs(); renderMonth(); }
+      renderSetupOverlay(endpoint, "Erro: " + data.error);
+      return;
+    }
+    data._fromCache = false;
+    setCache(data);
+    payload = data;
+    activeMonth = payload.mesAtual;
+    buildTabs();
+    renderMonth();
+  }catch(err){
+    const cached = getCache();
+    if(cached){
+      payload = cached; payload._fromCache = true; activeMonth = payload.mesAtual;
+      buildTabs(); renderMonth();
+    }else{
+      renderSetup(endpoint, "Não foi possível ligar. Verifica o URL ou a ligação à internet.");
+    }
+  }
+}
+
+function renderSetupOverlay(endpoint, msg){
+  // shows a small error banner above already-rendered cached content, without wiping tabs
+  const existing = document.getElementById("errBanner");
+  if(existing) existing.remove();
+  const banner = document.createElement("div");
+  banner.id = "errBanner";
+  banner.className = "status-msg";
+  banner.style.marginBottom = "14px";
+  banner.textContent = msg;
+  document.getElementById("content").prepend(banner);
+}
+
+document.getElementById("refreshBtn").onclick = loadData;
+document.getElementById("settingsBtn").onclick = ()=> renderSetup(getEndpoint() || "");
+
+loadData();
+</script>
+</body>
+</html>
